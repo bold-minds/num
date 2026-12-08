@@ -7,7 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.1.1] — Code review fixes
+## [0.1.2] — 2026-12-08
+
+### Changed
+- README in the shared bold-minds shape. The precision-exhaustion example
+  `NewNumberRange(1e20+10, StartAt(1e20), StepBy(1.0))` returned `[]`
+  before reaching the guard (`1e20+10` is `1e20` in float64); it is now
+  `NewNumberRange(1e20+1e6, StartAt(1e20), StepBy(1.0))`, which returns
+  `[1e+20]`. Documents that negative steps use `abs(step)`, that an Inf
+  step returns `[start]`, `MaxElements` and `RangeOption`. The claim that
+  integer overflow wraps around was wrong (a step past the type's limit
+  ends the range) and is replaced with the one real case: the most
+  negative signed step gives `[start]`.
+- Package doc first line matches the README.
+- The six NaN-safe `!(a < b)` predicates carry a `//nolint:staticcheck`
+  with the reason instead of a repository-wide QF1001 exclusion; a test
+  case covers a step that produces NaN (`-Inf + +Inf`).
+- CI is the shared bold-minds workflow: lint (gofmt, go vet, go mod tidy,
+  golangci-lint v2.15.0), tests on Linux, macOS and Windows with Go 1.21
+  and stable Go, a coverage floor, govulncheck, and CodeQL. Removed
+  `scripts/` and `.github/oss_setup.md`.
+- No change to the library's behaviour.
+
+## [0.1.1] — 2026-04-05
+
+Code review fixes.
 
 ### Fixed
 - **Unsigned backward-inclusive to zero no longer underflows.** `NewNumberRange[uint](0, StartAt[uint](5), Inclusive[uint]())` previously computed `end - 1` on unsigned zero, wrapped to `MaxUint`, flipped direction, and produced a 10M-element forward garbage slice. It now returns `[5 4 3 2 1 0]`. Regression locked in by `Test_UnsignedInclusiveBackwardToZero`.
@@ -29,7 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed (tooling)
 - `.golangci.yml` depguard rule now allows the package under test to be imported from `_test.go` files. Previously the black-box `num_test` package tripped depguard; this was pre-existing but never blocked anything because the failure was on a path CI was not yet running strictly.
 
-## [0.1.0] — Initial release
+## [0.1.0] — 2026-04-05
+
+Initial release.
 
 ### Added
 - `NewNumberRange[T Numeric](end T, opts ...RangeOption[T]) []T` — generate a slice of numbers with ergonomic options.
