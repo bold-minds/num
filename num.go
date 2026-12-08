@@ -1,5 +1,5 @@
-// Package num generates numeric ranges with ergonomic options —
-// StartAt, StepBy, Inclusive — for integer and floating-point types.
+// Package num generates numeric ranges as slices, with StartAt, StepBy
+// and Inclusive options, for integer and floating-point types.
 //
 // Go 1.22 added the `for i := range N` language form, which covers
 // the trivial `0..N-1` step-1 integer case. This package fills the
