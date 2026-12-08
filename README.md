@@ -1,6 +1,7 @@
 # num
 
 [![tests](https://github.com/bold-minds/num/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/bold-minds/num/actions/workflows/test.yaml)
+[![coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/clairevnext/440c2023b36130e54988b83d353bb06b/raw/coverage.json)](https://github.com/bold-minds/num/actions/workflows/test.yaml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/bold-minds/num.svg)](https://pkg.go.dev/github.com/bold-minds/num)
 [![License: MIT](https://img.shields.io/github/license/bold-minds/num)](LICENSE)
 
