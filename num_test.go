@@ -209,6 +209,14 @@ func Test_ProgressGuard_NaN(t *testing.T) {
 			t.Errorf("Expected empty non-nil slice for NaN step, got %#v", got)
 		}
 	})
+	// -Inf + +Inf is NaN: the progress guard must stop after the first
+	// element instead of appending NaN up to MaxElements.
+	runWithTimeout(t, progressGuardTimeout, func() {
+		got := num.NewNumberRange(math.Inf(1), num.StartAt(math.Inf(-1)), num.StepBy(math.Inf(1)))
+		if !reflect.DeepEqual(got, []float64{math.Inf(-1)}) {
+			t.Errorf("Expected [-Inf] when the step produces NaN, got len=%d", len(got))
+		}
+	})
 }
 
 // Test_ProgressGuard_PrecisionExhaustion covers the third DoS case:

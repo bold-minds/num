@@ -142,10 +142,8 @@ func estimateCapacity[T Numeric](start, end, step T) int {
 		return 0
 	}
 	// est has been bounded to [1, MaxElements] above, so int(est) is
-	// safe on both 32-bit and 64-bit int. gosec G115 flags float→int
-	// conversions unconditionally; the annotation is preemptive for
-	// CI that adopts gosec later.
-	return int(est) //nolint:gosec // bounded by MaxElements, fits int32
+	// safe on both 32-bit and 64-bit int.
+	return int(est)
 }
 
 // generateForwardRange walks start → end with +step. The loop is
@@ -166,13 +164,15 @@ func generateForwardRange[T Numeric](start, end, step T, inclusive bool) []T {
 		// Continuation predicate. Written as `!(i <= end)` rather
 		// than `i > end` so a NaN end terminates cleanly: any
 		// comparison with NaN is false, so the inner expression is
-		// false, its negation is true, and we break.
+		// false, its negation is true, and we break. The De Morgan
+		// form staticcheck suggests (QF1001) would not break on NaN;
+		// Test_ProgressGuard_NaN fails with it (10M-element result).
 		if inclusive {
-			if !(i <= end) {
+			if !(i <= end) { //nolint:staticcheck // QF1001: NaN-safe form, see above
 				break
 			}
 		} else {
-			if !(i < end) {
+			if !(i < end) { //nolint:staticcheck // QF1001: NaN-safe form, see above
 				break
 			}
 		}
@@ -192,7 +192,9 @@ func generateForwardRange[T Numeric](start, end, step T, inclusive bool) []T {
 		// (+Inf → next == i), precision exhaustion (float64 past
 		// 2^53 with step == 1), and the pathological MinInt step
 		// that survived negation in NewNumberRange.
-		if !(next > i) {
+		// Also negated for NaN: if i + step is NaN (e.g. -Inf + +Inf),
+		// next > i is false and the loop stops.
+		if !(next > i) { //nolint:staticcheck // QF1001: NaN-safe form, see above
 			break
 		}
 		i = next
@@ -208,11 +210,11 @@ func generateBackwardRange[T Numeric](start, end, step T, inclusive bool) []T {
 	i := start
 	for iter := 0; iter < MaxElements; iter++ {
 		if inclusive {
-			if !(i >= end) {
+			if !(i >= end) { //nolint:staticcheck // QF1001: NaN-safe form, see generateForwardRange
 				break
 			}
 		} else {
-			if !(i > end) {
+			if !(i > end) { //nolint:staticcheck // QF1001: NaN-safe form, see generateForwardRange
 				break
 			}
 		}
@@ -224,7 +226,7 @@ func generateBackwardRange[T Numeric](start, end, step T, inclusive bool) []T {
 			break
 		}
 		next := i - step
-		if !(next < i) {
+		if !(next < i) { //nolint:staticcheck // QF1001: NaN-safe form, see generateForwardRange
 			break
 		}
 		i = next
